@@ -84,16 +84,21 @@
 
   const navToggle = $('#navToggle');
   const siteNav = $('.site-nav');
-  navToggle.addEventListener('click', () => {
-    const open = siteNav.classList.toggle('open');
+  function setNavOpen(open, returnFocus = false) {
+    siteNav.classList.toggle('open', open);
     navToggle.setAttribute('aria-expanded', String(open));
+    navToggle.setAttribute('aria-label', open ? '收起导航' : '展开导航');
     document.body.classList.toggle('no-scroll', open);
+    if (open) requestAnimationFrame(() => siteNav.querySelector('a')?.focus());
+    if (!open && returnFocus) navToggle.focus();
+  }
+  navToggle.addEventListener('click', () => {
+    setNavOpen(!siteNav.classList.contains('open'));
   });
-  $$('.site-nav a').forEach(a => a.addEventListener('click', () => {
-    siteNav.classList.remove('open');
-    navToggle.setAttribute('aria-expanded', 'false');
-    document.body.classList.remove('no-scroll');
-  }));
+  $$('.site-nav a').forEach(a => a.addEventListener('click', () => setNavOpen(false)));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && siteNav.classList.contains('open')) setNavOpen(false, true);
+  });
 
   /* =========================================================
      Reveal on scroll
@@ -283,7 +288,7 @@
       catImage.classList.add('swap');
       setTimeout(() => {
         catImage.src = c.image;
-        catImage.alt = c.teas[0] + '茶叶意境示意图';
+        catImage.alt = c.teas[0] + '相关茶叶与茶汤意境示意图';
         catImage.onload = () => catImage.classList.remove('swap');
         setTimeout(() => catImage.classList.remove('swap'), 500);
       }, 160);
@@ -365,7 +370,7 @@
         card.setAttribute('aria-label', t.name + '，查看详情');
         card.innerHTML = `
           <div class="tea-card-media">
-            <img src="${t.image}" alt="${t.name}茶叶意境示意图" width="860" height="1075" loading="lazy" decoding="async">
+            <img src="${t.image}" alt="${t.name}相关茶叶与茶汤意境示意图" width="860" height="1075" loading="lazy" decoding="async">
             <span class="tea-card-cat">${cat.name}</span>
             <span class="tea-card-index">${pad2(TEAS.indexOf(t) + 1)}</span>
           </div>
@@ -426,7 +431,7 @@
     lastFocus = document.activeElement;
 
     $('#modalImg').src = t.image;
-    $('#modalImg').alt = t.name + '茶叶意境示意图';
+    $('#modalImg').alt = t.name + '相关茶叶与茶汤意境示意图';
     $('#modalCat').textContent = cat.name + ' · ' + cat.nature;
     $('#modalEn').textContent = t.en;
     $('#modalTitle').textContent = t.name;
