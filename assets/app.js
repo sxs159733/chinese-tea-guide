@@ -89,7 +89,7 @@
     navToggle.setAttribute('aria-expanded', String(open));
     navToggle.setAttribute('aria-label', open ? '收起导航' : '展开导航');
     document.body.classList.toggle('no-scroll', open);
-    if (open) requestAnimationFrame(() => siteNav.querySelector('a')?.focus());
+    if (open) setTimeout(() => siteNav.querySelector('a')?.focus(), 50);
     if (!open && returnFocus) navToggle.focus();
   }
   navToggle.addEventListener('click', () => {
@@ -230,6 +230,7 @@
     const b = document.createElement('button');
     b.type = 'button';
     b.setAttribute('role', 'tab');
+    b.id = `cat-tab-${i}`;
     b.setAttribute('aria-controls', 'catPanel');
     b.setAttribute('aria-selected', 'false');
     b.tabIndex = -1;
@@ -254,6 +255,7 @@
       b.tabIndex = k === i ? 0 : -1;
     });
 
+    $('#catPanel').setAttribute('aria-labelledby', `cat-tab-${i}`);
     $('#catIndex').textContent = pad2(i + 1);
     $('#catName').textContent = c.name;
     $('#catNature').textContent = c.nature;
