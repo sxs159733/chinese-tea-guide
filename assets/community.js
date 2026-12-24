@@ -266,7 +266,9 @@
     container.hidden = false;
     container.dataset.cmId = id;              // 快速切换条目时丢弃过期的异步结果
     var alive = function () { return container.dataset.cmId === id && container.isConnected; };
-    container.innerHTML = '<h3>评分与评论</h3><p class="cm-note">正在加载…</p>';
+    /* 2026-12-11 巡检：加载态与失败态原先只是纯文本，弹窗焦点在关闭按钮上，
+       读屏用户完全不知道评论区在加载还是失败（WCAG 4.1.3）。 */
+    container.innerHTML = '<h3>评分与评论</h3><p class="cm-note" role="status" aria-live="polite">正在加载…</p>';
 
     var comments, mine = localMine[id] || 0;
     try {
@@ -291,7 +293,7 @@
       if (mineDoc) { mine = Number(mineDoc.stars) || mine; saveMine(id, mine); }
     } catch (e) {
       if (!alive()) return;
-      container.innerHTML = '<h3>评分与评论</h3><p class="cm-note">评分服务暂时不可用。' +
+      container.innerHTML = '<h3>评分与评论</h3><p class="cm-note" role="status" aria-live="polite">评分服务暂时不可用。' +
         '<button type="button" class="cm-retry">重试</button></p>';
       $('.cm-retry', container).addEventListener('click', function () { renderDialog(id, container); });
       return;
@@ -307,7 +309,9 @@
       '<div class="cm-mine">' +
         '<span class="cm-mine-label">我的评分</span>' +
         '<div class="cm-pick" data-cm-pick role="group" aria-label="为这款茶打分">' + pickerHTML(mine) + '</div>' +
-        '<span class="cm-mine-note" data-cm-mine-note>' +
+        /* 巡检补充：评分结果由 textContent 动态改写（已评 N 星 / 评分失败），
+           原先无 role=status/aria-live，读屏用户评分后完全不知结果（WCAG 4.1.3）。 */
+        '<span class="cm-mine-note" data-cm-mine-note role="status" aria-live="polite" aria-atomic="true">' +
           (mine ? '已评 ' + mine + ' 星，点击星星可修改' : '点击星星即可评分') + '</span>' +
       '</div>' +
       '<form class="cm-form" data-cm-form>' +
@@ -329,6 +333,14 @@
     var mineNote = $('[data-cm-mine-note]', container);
     var form = $('[data-cm-form]', container);
     var msgEl = $('[data-cm-msg]', container);
+    /* 2026-12-11 巡检：发布提示只有 role=status，未与 textarea 关联；
+       校验失败时焦点虽回到输入框，读屏却读不出错误归属（WCAG 3.3.1/3.3.2）。 */
+    var textField = form && form.elements.text;
+    if (msgEl && !msgEl.id) msgEl.id = 'cmFormMsg-' + id;
+    if (textField && msgEl) {
+      textField.setAttribute('aria-describedby', msgEl.id);
+      textField.addEventListener('input', function () { textField.removeAttribute('aria-invalid'); }, { passive: true });
+    }
     var listEl = $('[data-cm-list]', container);
     var listTitle = $('[data-cm-list-title]', container);
 
@@ -339,6 +351,7 @@
     function setMsg(text, kind) {
       msgEl.textContent = text;
       msgEl.className = 'cm-form-msg' + (kind ? ' ' + kind : '');
+      if (textField) textField.setAttribute('aria-invalid', kind === 'err' ? 'true' : 'false');
     }
 
     /* 一人一票、可改、防竞态 */
@@ -459,4 +472,20 @@
     }
     loadStats().then(function () { decorateCards(document); });
   });
+
+  /* 2026-12-20 巡检补充：三处 role="tablist" 只处理左右方向键，Home/End 无响应。
+     按 APG 选项卡模式补首/末选项卡跳转；用 click() 复用既有 select 逻辑，不复制状态机。 */
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Home' && e.key !== 'End') return;
+    var t = e.target;
+    if (!t || !t.getAttribute || t.getAttribute('role') !== 'tab') return;
+    var list = t.closest && t.closest('[role="tablist"]');
+    if (!list) return;
+    var tabs = [].slice.call(list.querySelectorAll('[role="tab"]'));
+    if (!tabs.length) return;
+    e.preventDefault();
+    var next = e.key === 'Home' ? tabs[0] : tabs[tabs.length - 1];
+    next.click();
+    next.focus();
+  }, true);
 })();

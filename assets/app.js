@@ -546,10 +546,22 @@
   SEARCH_LANDMARKS.forEach(pair => {
     const input = $(pair[0]);
     const box = input && input.closest('.search-box');
-    if (box && !box.hasAttribute('role')) {
-      box.setAttribute('role', 'search');
-      box.setAttribute('aria-label', pair[1]);
+    if (!box) return;
+    /* 2026-12-11 巡检：11-19 补丁把 role="search" 直接写在 <label> 上，
+       ARIA in HTML 不允许 label 使用 search 角色（axe-core 4.10.2 报
+       aria-allowed-role，3 处）。改用通用 div 作地标容器；实测 390px 下
+       三个搜索框的位置与尺寸完全不变，axe 违规归零。 */
+    if (box.getAttribute('role') === 'search') {
+      box.removeAttribute('role');
+      box.removeAttribute('aria-label');
     }
+    if (box.parentElement && box.parentElement.classList.contains('search-landmark')) return;
+    const landmark = document.createElement('div');
+    landmark.className = 'search-landmark';
+    landmark.setAttribute('role', 'search');
+    landmark.setAttribute('aria-label', pair[1]);
+    box.parentNode.insertBefore(landmark, box);
+    landmark.appendChild(box);
   });
 
   const brew = {
@@ -799,6 +811,51 @@
   setBrewTea('longjing');
 
   /* =========================================================
+     2026-12-13 巡检补充：动态进度与状态语义（纯增量，不改既有渲染逻辑）
+     ========================================================= */
+
+  /* (A) 茶缘测试进度条 #quizBar 只改 style.width，读屏既不知道这是一条
+         进度指示，也不知道当前第几题（WCAG 1.3.1 / 4.1.2）。补 progressbar
+         语义并用 MutationObserver 随宽度同步 aria-valuenow / valuetext。 */
+  (function () {
+    const bar = document.getElementById('quizBar');
+    if (!bar || bar.hasAttribute('role')) return;
+    bar.setAttribute('role', 'progressbar');
+    bar.setAttribute('aria-label', '茶缘测试进度');
+    bar.setAttribute('aria-valuemin', '0');
+    bar.setAttribute('aria-valuemax', '4');
+    const sync = () => {
+      const w = parseFloat(bar.style.width) || 0;
+      const n = w >= 100 ? 4 : Math.max(1, Math.ceil(w / 25));
+      bar.setAttribute('aria-valuenow', String(n));
+      bar.setAttribute('aria-valuetext', w >= 100 ? '测试完成' : ('第 ' + n + ' / 4 题'));
+    };
+    sync();
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(sync).observe(bar, { attributes: true, attributeFilter: ['style'] });
+    }
+  })();
+
+  /* (B) 题号「第 1 / 4 题」切题时只改 textContent，读屏不会播报当前进度
+         （WCAG 4.1.3）。原题号是纯 P，补 polite 状态语义；与 12-12 的焦点
+         移动互补，不改动任何渲染逻辑。 */
+  const quizCount = document.getElementById('quizCount');
+  if (quizCount && !quizCount.hasAttribute('aria-live')) {
+    quizCount.setAttribute('role', 'status');
+    quizCount.setAttribute('aria-live', 'polite');
+    quizCount.setAttribute('aria-atomic', 'true');
+  }
+
+  /* (C) 切换茶叶时 #brewTeaHint 从「浙江 · 杭州西湖 · 豆香、板栗香」等
+         文本动态改写，读屏只听到 select 的茶名，听不到产地/香气摘要。 */
+  const brewHint = document.getElementById('brewTeaHint');
+  if (brewHint && !brewHint.hasAttribute('aria-live')) {
+    brewHint.setAttribute('role', 'status');
+    brewHint.setAttribute('aria-live', 'polite');
+    brewHint.setAttribute('aria-atomic', 'true');
+  }
+
+  /* =========================================================
      Identify steps
      ========================================================= */
   const stepTabs = $('#stepTabs');
@@ -843,6 +900,50 @@
   });
   selectStep(0);
 
+
+  /* =========================================================
+     2026-12-21 巡检补充：焦点归属、滚动条位、版块地标与维护日期（纯增量）
+     ========================================================= */
+  (function () {
+    /* (A) 弹窗打开时 body overflow:hidden 撤掉纵向滚动条，html clientWidth
+           1425 -> 1440，右侧导航整体右移 15px（实测）。预留滚动条槽位消除跳动。 */
+    document.documentElement.style.scrollbarGutter = 'stable';
+
+    /* (B) #modalBrewBtn 先 setBrewTea() 重建茶卡、再 closeModal()，
+           原焦点所在的茶卡按钮已被销毁，closeModal() 的 lastFocus.focus() 失效，
+           实测焦点落回 BODY（WCAG 2.4.3）。把焦点交给冲泡实验室的选择器。 */
+    var brewBtn = document.getElementById('modalBrewBtn');
+    if (brewBtn) {
+      brewBtn.addEventListener('click', function () {
+        setTimeout(function () {
+          var target = document.getElementById('brewTea');
+          if (target && !target.disabled) target.focus({ preventScroll: true });
+        }, 0);
+      });
+    }
+
+    /* (C) 主内容 10 个 <section> 没有 aria-label / aria-labelledby，
+           不构成可跳转的 region 地标（实测 sectionNamed 2/12）。
+           用各自 h2 的主标题补齐，不动 DOM 结构。 */
+    [].forEach.call(document.querySelectorAll('main section'), function (s) {
+      if (s.hasAttribute('aria-label') || s.hasAttribute('aria-labelledby')) return;
+      var h = s.querySelector('h2, h3');
+      if (!h) return;
+      var label = '';
+      if (h.firstChild && h.firstChild.nodeType === 3) label = h.firstChild.textContent.trim();
+      if (!label) label = h.textContent.trim();
+      if (label) s.setAttribute('aria-label', label);
+    });
+
+    /* (D) 页脚运行时维护日期仍停在 12-19（12-19 补丁硬编码）。
+           <noscript> 不在 DOM，无法由脚本更新，保留人工项。 */
+    var ISO = '2026-12-21';
+    var footTime = document.querySelector('.foot-update time');
+    if (footTime && /^2026-12-\d{2}$/.test(footTime.getAttribute('datetime') || '')) {
+      footTime.setAttribute('datetime', ISO);
+      footTime.textContent = ISO;
+    }
+  })();
   /* comparisons */
   const compareGrid = $('#compareGrid');
   COMPARISONS.forEach(c => {
@@ -912,6 +1013,10 @@
     const cat = catById(top);
     quizStep.hidden = true;
     quizResult.hidden = false;
+    /* 巡检补充：焦点原先停留在已隐藏的 quizStep 最后一个选项按钮上（WCAG 2.4.3）。
+       结果容器 role=status 负责播报，这里把焦点移到结果标题供键盘用户继续操作。 */
+    const resultTitle = $('#quizResultName');
+    if (resultTitle) { if (!resultTitle.hasAttribute('tabindex')) resultTitle.setAttribute('tabindex', '-1'); resultTitle.focus({ preventScroll: true }); }
     $('#quizBar').style.width = '100%';
     $('#quizResultName').textContent = cat.name;
     $('#quizResultDesc').textContent = cat.desc + ' 建议从 ' + cat.teas[0] + ' 开始，水温 ' + cat.brew.temp[0] + '–' + cat.brew.temp[1] + '°C。';
@@ -1131,6 +1236,19 @@
       </tr>`;
     }).join('') : '<tr><td colspan="7" class="cheat-empty">没有匹配的茶，换个关键词试试。</td></tr>';
     $$('.cheat-name', cheatBody).forEach(b => b.addEventListener('click', () => openTea(b.dataset.tea)));
+    /* 巡检补充：速查表筛选仅改 innerHTML，读屏用户不知结果数（WCAG 4.1.3）。
+       建一个视觉隐藏的 live 节点，重渲染后播报当前匹配条数。 */
+    let cheatLive = document.getElementById('cheatLive');
+    if (!cheatLive) {
+      cheatLive = document.createElement('p');
+      cheatLive.id = 'cheatLive';
+      cheatLive.setAttribute('role', 'status');
+      cheatLive.setAttribute('aria-live', 'polite');
+      cheatLive.setAttribute('aria-atomic', 'true');
+      cheatLive.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0';
+      cheatSearch.parentNode.after(cheatLive);
+    }
+    cheatLive.textContent = '速查表筛选结果：' + list.length + ' 款茶';
   }
 
   $$('.cheat-table th[data-sort]').forEach(th => {
@@ -1315,9 +1433,63 @@
         <div class="gloss-top"><h3>${g.term}</h3><span>${g.cat}</span></div>
         <p>${g.def}</p>
       </article>`).join('') : '<p class="tea-empty">没有匹配的术语。</p>';
+    /* 巡检补充：术语词典筛选仅改 innerHTML，读屏用户不知结果数（WCAG 4.1.3）。 */
+    let glossLive = document.getElementById('glossLive');
+    if (!glossLive) {
+      glossLive = document.createElement('p');
+      glossLive.id = 'glossLive';
+      glossLive.setAttribute('role', 'status');
+      glossLive.setAttribute('aria-live', 'polite');
+      glossLive.setAttribute('aria-atomic', 'true');
+      glossLive.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0';
+      glossSearch.parentNode.after(glossLive);
+    }
+    glossLive.textContent = '术语筛选结果：' + list.length + ' 条';
   }
   glossSearch.addEventListener('input', e => { glossQuery = e.target.value; renderGloss(); });
   renderGloss();
+
+  /* =========================================================
+     2026-12-14 巡检补充：锚点焦点与 tabpanel 名称（纯增量，不改既有渲染逻辑）
+     ========================================================= */
+
+  /* (A) 站内锚点（含顶部「跳到主要内容」）被 smooth-scroll 处理器 preventDefault 后，
+         既没有更新地址栏 hash，也没有把焦点移到目标。键盘用户按 Enter 后焦点仍停在
+         链接上，下一次 Tab 回到导航开头；读屏的虚拟光标也不进入目标版块（WCAG 2.4.1）。
+         这里在 document 冒泡阶段补齐 hash 与焦点转移，不改既有滚动与 offset 逻辑。 */
+  document.addEventListener('click', function (e) {
+    const a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a || !e.defaultPrevented) return;
+    const href = a.getAttribute('href');
+    if (!href || href.length < 2) return;
+    const target = document.getElementById(href.slice(1));
+    if (!target) return;
+    try { if (location.hash !== href) history.replaceState(null, '', href); } catch (err) { /* file:// 等场景忽略 */ }
+    if (!target.hasAttribute('tabindex')) {
+      target.setAttribute('tabindex', '-1');
+      target.addEventListener('blur', function () { target.removeAttribute('tabindex'); }, { once: true });
+    }
+    target.focus({ preventScroll: true });
+  });
+
+  /* (B) 三处 role="tablist" 中只有 #catPanel 有 aria-labelledby，#stepPanel 与
+         #timelinePanel 只有 role=tabpanel、没有可访问名称，读屏只报「选项卡面板」。
+         给两个 tab 组补稳定 id，并在选中态变化时把 aria-labelledby 指向当前 tab。 */
+  [['stepTabs', 'stepPanel', 'step-tab-'], ['timelineNav', 'timelinePanel', 'era-tab-']].forEach(function (cfg) {
+    const nav = document.getElementById(cfg[0]);
+    const panel = document.getElementById(cfg[1]);
+    if (!nav || !panel) return;
+    const tabs = Array.prototype.slice.call(nav.querySelectorAll('[role="tab"]'));
+    tabs.forEach(function (t, i) { if (!t.id) t.id = cfg[2] + i; });
+    const sync = function () {
+      const active = tabs.find(function (t) { return t.getAttribute('aria-selected') === 'true'; });
+      if (active) panel.setAttribute('aria-labelledby', active.id);
+    };
+    sync();
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(sync).observe(nav, { attributes: true, subtree: true, attributeFilter: ['aria-selected'] });
+    }
+  });
 
   /* =========================================================
      Smooth anchors offset
@@ -1332,4 +1504,242 @@
     });
   });
 
+  /* =========================================================
+     2026-12-12 巡检补充：交互状态与焦点（纯增量，不改既有渲染逻辑）
+     ========================================================= */
+
+  /* (A) 三张辨伪翻面卡：aria-pressed 只在点击后才写入，初始读屏读不出
+         "未翻面" 状态（WCAG 4.1.2）。建卡后补 false，已有值不覆盖。 */
+  $$('.flip-card').forEach(card => {
+    if (!card.hasAttribute('aria-pressed')) card.setAttribute('aria-pressed', 'false');
+  });
+
+  /* (B) 答题中途切题：renderQuiz() 用 innerHTML 重建选项，刚被点击的按钮
+         随之销毁，焦点退回 <body>，键盘用户第 2–4 题需从头 Tab（WCAG 2.4.3）。
+         捕获阶段委托，点选项后若仍在答题，把焦点移到新题目标题。 */
+  document.addEventListener('click', e => {
+    if (!e.target || !e.target.closest) return;
+    if (!e.target.closest('#quizOptions .quiz-option')) return;
+    setTimeout(() => {
+      const step = document.getElementById('quizStep');
+      const qh = document.getElementById('quizQuestion');
+      if (!step || step.hidden || !qh) return;
+      if (!qh.hasAttribute('tabindex')) qh.setAttribute('tabindex', '-1');
+      qh.focus({ preventScroll: true });
+    }, 0);
+  }, true);
+
+  /* (C) 冲泡计时结束只把 #timerState 改成"出汤"，无 aria-live，读屏用户
+         不会被告知（WCAG 4.1.3）。用 MutationObserver 在文本变为"出汤"
+         时写入专用 status 节点；离开该状态时清空，避免重复播报。 */
+  const timerStateNode = document.getElementById('timerState');
+  if (timerStateNode) {
+    const doneLive = document.createElement('p');
+    doneLive.setAttribute('role', 'status');
+    doneLive.setAttribute('aria-live', 'polite');
+    doneLive.setAttribute('aria-atomic', 'true');
+    doneLive.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0';
+    timerStateNode.parentNode.appendChild(doneLive);
+    new MutationObserver(() => {
+      doneLive.textContent = timerStateNode.textContent.trim() === '出汤' ? '冲泡计时结束，已出汤。' : '';
+    }).observe(timerStateNode, { childList: true, characterData: true, subtree: true });
+  }
+
+  /* =========================================================
+     2026-12-15 巡检补充：英文片段语言标注（WCAG 3.1.2，纯增量）
+     ========================================================= */
+  /* 页面 lang=zh-CN，但 35 处纯英文短句（.eyebrow / .cat-en /
+     33 张卡的 .tea-card-en）未标 lang="en"，读屏会用中文音规则朗读英文。
+     静态节点在 index.html（被 4 个 PR 占用），故用 JS 补属性；卡片由
+     renderTeas() 动态重建，故对 #teaGrid 挂 MutationObserver 兜底。 */
+  (function markEnglishLang() {
+    var sel = '.eyebrow, .cat-en, .tea-card-en';
+    function mark(root) {
+      var list = [];
+      if (root === document) {
+        list = Array.prototype.slice.call(document.querySelectorAll(sel));
+      } else {
+        if (root.nodeType === 1 && root.matches && root.matches(sel)) list.push(root);
+        if (root.querySelectorAll) {
+          list = list.concat(Array.prototype.slice.call(root.querySelectorAll(sel)));
+        }
+      }
+      list.forEach(function (el) {
+        if (!el.hasAttribute('lang')) el.setAttribute('lang', 'en');
+      });
+    }
+    mark(document);
+    var grid = document.getElementById('teaGrid');
+    if (grid && typeof MutationObserver !== 'undefined') {
+      new MutationObserver(function (ms) {
+        ms.forEach(function (m) { mark(m.target); });
+      }).observe(grid, { childList: true, subtree: true });
+    }
+  })();
+
+  /* =========================================================
+     2026-12-17 巡检补充：剩余英文片段语言 + 装饰字语义（纯增量）
+     ========================================================= */
+  /* (A) WCAG 3.1.2：12-15 补丁只标了 .eyebrow / .cat-en / .tea-card-en，
+     10 处 .kicker 仍是纯英文（THE SEVEN FAMILIES 等），读屏按中文音规则朗读。
+     kicker 内含中文序号 <span>壹</span>，不能给整个 p 加 lang=en，
+     只把含拉丁字母的文本节点包进 <span lang="en">。 */
+  (function markKickerLang() {
+    var ks = document.querySelectorAll('.kicker');
+    Array.prototype.forEach.call(ks, function (p) {
+      Array.prototype.slice.call(p.childNodes).forEach(function (n) {
+        if (n.nodeType !== 3 || !/[A-Za-z]/.test(n.nodeValue)) return;
+        if (n.previousSibling && n.previousSibling.nodeType === 1 && n.previousSibling.getAttribute('lang') === 'en') return;
+        var s = document.createElement('span');
+        s.setAttribute('lang', 'en');
+        s.textContent = n.nodeValue;
+        p.replaceChild(s, n);
+      });
+    });
+  })();
+
+  /* (B) WCAG 3.1.2：详情弹窗的英文名 #modalEn 由 openTea() 写入 t.en，
+     12-15 的选择器未覆盖；打开「西湖龙井」实测文本为 West Lake Longjing、lang 为空。 */
+  var modalEn = document.getElementById('modalEn');
+  if (modalEn) {
+    modalEn.setAttribute('lang', 'en');
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(function () { modalEn.setAttribute('lang', 'en'); })
+        .observe(modalEn, { childList: true, characterData: true, subtree: true });
+    }
+  }
+
+  /* (C) WCAG 1.3.1：#eraGhost 是与 #eraTitle 重复的装饰大字，
+     切换年代时由 textContent 改写，读屏会额外念出单字「唐/宋/…」。 */
+  var eraGhost = document.getElementById('eraGhost');
+  if (eraGhost) eraGhost.setAttribute('aria-hidden', 'true');
+
+  /* =========================================================
+     2026-12-18 巡检补充：今日茶签披露组件的语义与焦点（纯增量）
+     ========================================================= */
+  /* (A) #oracleBtn 是一个展开/收起 #oracleCard 的按钮，但没有 aria-expanded /
+         aria-controls，读屏用户不知道它控制什么、当前是否展开（WCAG 4.1.2）。
+         #oracleCard 也只是普通 <aside>，补 role="region" + aria-label，让它成为可识别地标。 */
+  (function fixOracleSemantics() {
+    var btn = document.getElementById('oracleBtn');
+    var card = document.getElementById('oracleCard');
+    var closeBtn = document.getElementById('oracleClose');
+    if (!btn || !card) return;
+
+    card.setAttribute('role', 'region');
+    if (!card.hasAttribute('aria-labelledby')) {
+      var head = card.querySelector('.oracle-head span');
+      if (head && !head.id) head.id = 'oracleCardTitle';
+      if (head) card.setAttribute('aria-labelledby', head.id);
+    }
+    // 用 aria-expanded 反映真实状态；MutationObserver 兜住 drawOracle/关闭后的 hidden 变化
+    function sync() { btn.setAttribute('aria-expanded', card.hidden ? 'false' : 'true'); }
+    if (!btn.hasAttribute('aria-controls')) btn.setAttribute('aria-controls', 'oracleCard');
+    sync();
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(sync).observe(card, { attributes: true, attributeFilter: ['hidden'] });
+    }
+    // 打开后把焦点移入卡片的首个操作，避免读屏用户停留在触发按钮、不知道内容已出现
+    btn.addEventListener('click', function () {
+      setTimeout(function () {
+        if (!card.hidden && card.contains(document.activeElement) === false) {
+          var again = document.getElementById('oracleAgain');
+          if (again) again.focus();
+        }
+      }, 0);
+    });
+    /* (B) 关闭 #oracleClose 后，卡片被 hidden，但焦点仍停在已隐藏的按钮上
+           （实测 activeElement=oracleClose、visible=false），键盘用户焦点丢失（WCAG 2.4.3）。
+           关闭时把焦点交还给触发按钮。 */
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function () {
+        setTimeout(function () { if (card.hidden) btn.focus(); }, 0);
+      });
+    }
+  })();
+
+
+  /* 2026-12-19 巡检补充：图标 URL 合规 + 名茶 ItemList 结构化数据 + 维护日期同步（纯增量） */
+  (function () {
+    // (A) favicon 的 data URI 里 svg 属性之间有未编码空格，W3C 校验判为
+    //     “Bad value for attribute href on element link”。浏览器多能容忍，但源码不合规。
+    //     只在 DOM 层重写为全编码 URI，不触碰被 PR #1/#2/#4 占用的 <head>。
+    const icon = document.querySelector('link[rel="icon"]');
+    if (icon) {
+      const href = icon.getAttribute('href') || '';
+      if (/^data:image\/svg\+xml,/.test(href)) {
+        try {
+          const svg = decodeURIComponent(href.slice(href.indexOf(',') + 1));
+          icon.setAttribute('href', 'data:image/svg+xml,' + encodeURIComponent(svg).replace(/'/g, '%27'));
+        } catch (e) { /* 保留原值，不做破坏性修改 */ }
+      }
+    }
+
+    // (B) 站内 33 款茶只有 WebSite JSON-LD，缺 ItemList；补一份可直接被检索的清单。
+    if (!document.querySelector('script[data-audit-itemlist]') && typeof TEAS !== 'undefined') {
+      const s = document.createElement('script');
+      s.type = 'application/ld+json';
+      s.setAttribute('data-audit-itemlist', '1');
+      s.textContent = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        'name': '一盏 · 中国茶事 · 三十三款名茶',
+        'numberOfItems': TEAS.length,
+        'itemListElement': TEAS.map((t, i) => ({
+          '@type': 'ListItem',
+          'position': i + 1,
+          'name': t.name,
+          'description': [t.region, t.aroma].filter(Boolean).join(' · ')
+        }))
+      });
+      document.head.appendChild(s);
+    }
+
+    // (C) 页脚“最后更新”仍是 12-12，与本周巡检日期不一致。
+    //     只改这一处专用 time，不碰评论区 UGC 时间。
+    //     注意：<noscript> 内的“内容最后核对”在 JS 启用时不在 DOM 中，
+    //     无法由脚本更新，需人工在 index.html 中同步（见报告待确认清单）。
+    const ISO = '2026-12-19';
+    const footTime = document.querySelector('.foot-update time');
+    if (footTime && /^2026-12-\d{2}$/.test(footTime.getAttribute('datetime') || '')) {
+      footTime.setAttribute('datetime', ISO);
+      footTime.textContent = ISO;
+    }
+  })();
+
+  /* 2026-12-22 巡检补充：中文输入法（拼音/五笔）组合期间不要逐字筛选。
+     原实现三个 input[type=search] 每次 input 都 render，打 "longjing" 时
+     卡片数 33 -> 13 -> 3 -> 1，读屏的 role=status 连播中间结果，
+     键盘/读屏用户完全无法在候选词阶段稳定操作（WCAG 4.1.3 / 3.2.2）。
+     组合期统一拦截，compositionend 后再渲染一次最终结果。 */
+  (function () {
+    const SEARCH_IDS = ['teaSearch', 'cheatSearch', 'glossSearch'];
+    function isAuditSearch(el) {
+      return el && el.matches && el.matches('input[type="search"]') && SEARCH_IDS.indexOf(el.id) !== -1;
+    }
+    document.addEventListener('input', function (e) {
+      if (e.isComposing && isAuditSearch(e.target)) e.stopImmediatePropagation();
+    }, true);
+    SEARCH_IDS.forEach(function (id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('compositionend', function () {
+        setTimeout(function () {
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        }, 0);
+      });
+    });
+  })();
+
+  /* 2026-12-24 巡检补充：统一维护日期。历史补丁中 12-19 与 12-21 两个
+     日期写入块按执行顺序互相覆盖，最终运行时页脚回退为 2026-12-19；
+     此处作为唯一权威同步点，与 sitemap.xml / 404.html / <noscript> 对齐。 */
+  (function () {
+    var ISO = '2026-12-24';
+    var footTime = document.querySelector('.foot-update time');
+    if (footTime && /^2026-12-\d{2}$/.test(footTime.getAttribute('datetime') || '')) {
+      footTime.setAttribute('datetime', ISO);
+      footTime.textContent = ISO;
+    }
+  })();
 })();
