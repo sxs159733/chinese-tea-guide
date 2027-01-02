@@ -374,6 +374,31 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   color: var(--cinnabar);
   margin: 0 4px;
 }
+/* 2027-01-02 配图补充：标题区茶席小注，点明首屏图片内容 */
+.hero-caption {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  padding: 4px 14px 4px 5px;
+  border-radius: 40px;
+  background: rgba(246,241,230,.66);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  font-family: var(--sans);
+  font-size: 13.5px;
+  letter-spacing: .14em;
+  color: var(--muted);
+}
+.hero-caption span {
+  padding: 2px 10px;
+  border: 1px solid rgba(163,64,44,.35);
+  border-radius: 30px;
+  color: var(--gold-ink);
+  font-size: 12.5px;
+  letter-spacing: .18em;
+}
 
 /* buttons */
 .btn {
@@ -621,6 +646,33 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   line-height: 2;
   color: var(--ink-soft);
   letter-spacing: .02em;
+}
+/* 2027-01-02 版块标题区配图：文字在左、意境图在右，窄屏改为上下排列 */
+.section-head.has-figure {
+  max-width: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 330px);
+  gap: clamp(24px, 4vw, 60px);
+  align-items: end;
+}
+.section-head.has-figure .head-copy { min-width: 0; }
+.head-figure { margin: 0; }
+.head-figure img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--site-radius);
+  background: var(--paper-2);
+  box-shadow: 0 24px 54px -32px rgba(27,43,35,.5);
+}
+.head-figure figcaption {
+  margin-top: 10px;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  line-height: 1.7;
+  letter-spacing: .06em;
+  color: var(--muted);
 }
 
 /* reveal */
@@ -1310,23 +1362,39 @@ input[type="range"]::-moz-range-thumb {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: clamp(16px, 2.4vw, 34px);
-  margin-top: 30px;
+  margin-top: clamp(28px, 3.4vw, 44px);
 }
 .brew-notes > div {
-  padding-top: 18px;
+  padding-top: 20px;
   border-top: 1px solid var(--line);
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 4px 14px;
 }
+/* 2027-01-02 配图补充：温杯 / 注水 / 出汤三步各配一张 4:3 意境图 */
+.note-figure {
+  grid-column: 1 / -1;
+  margin: 0 0 16px;
+  border-radius: var(--site-radius);
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: var(--paper-2);
+}
+.note-figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .7s var(--ease);
+}
+.brew-notes > div:hover .note-figure img { transform: scale(1.035); }
 .brew-notes span {
-  grid-row: 1 / 3;
+  grid-row: 2 / 4;
   font-family: var(--serif);
   font-size: 32px;
   line-height: 1;
-  color: rgba(163,64,44,.35);
+  color: rgba(163,64,44,.72);
 }
-.brew-notes h3 { font-size: 17px; font-weight: 600; letter-spacing: .1em; }
+.brew-notes h3 { font-size: 17px; font-weight: 600; letter-spacing: .1em; align-self: center; }
 .brew-notes p { font-size: 16.5px; line-height: 1.9; color: var(--ink-soft); }
 
 /* ============ identify ============ */
@@ -1364,22 +1432,54 @@ input[type="range"]::-moz-range-thumb {
   background: linear-gradient(90deg, rgba(163,64,44,.06), transparent 70%);
 }
 .step-tabs button.active span { color: var(--cinnabar); }
-.step-panel { min-height: 330px; }
+/* 2027-01-02 配图补充：步骤面板右侧配对应意境图（头部横跨两列） */
+.step-panel {
+  min-height: 330px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(250px, 340px);
+  grid-template-areas: "head head" "body fig";
+  column-gap: clamp(24px, 3.6vw, 48px);
+  align-items: start;
+}
 .step-panel-head {
+  grid-area: head;
   display: flex;
   gap: 20px;
   align-items: flex-start;
   margin-bottom: 22px;
 }
+.step-body { grid-area: body; min-width: 0; }
+.step-figure { grid-area: fig; margin: 0; min-width: 0; }
+.step-figure img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--site-radius);
+  background: var(--paper-2);
+  box-shadow: 0 24px 54px -32px rgba(27,43,35,.5);
+}
+.step-figure figcaption {
+  margin-top: 12px;
+  padding-left: 12px;
+  border-left: 2px solid var(--gold);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.75;
+  letter-spacing: .04em;
+  color: var(--muted);
+}
 .step-panel-head > span {
   font-family: var(--serif);
   font-size: 54px;
   line-height: .9;
-  color: rgba(163,64,44,.22);
+  /* 2027-01-02：原 .22 对纸色仅 1.38:1，作为 54px 大号序号也未达 3:1；.72 为 3.29:1 */
+  color: rgba(163,64,44,.72);
 }
 .step-panel-head h3 { font-size: clamp(1.4rem, 2.4vw, 1.9rem); font-weight: 500; letter-spacing: .04em; margin-bottom: 8px; }
 .step-panel-head p { font-size: 17px; line-height: 1.9; color: var(--ink-soft); max-width: 52em; }
-.step-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 26px; }
+/* 2027-01-02 配图补充：右侧加入配图后正文列变窄，要点改为单列，避免单字换行 */
+.step-checks { display: grid; grid-template-columns: 1fr; gap: 8px 26px; }
 .step-checks li {
   position: relative;
   padding-left: 20px;
@@ -1496,8 +1596,41 @@ input[type="range"]::-moz-range-thumb {
   margin: 18px 0 20px;
 }
 .quiz-copy > p { font-size: 18px; line-height: 2; color: rgba(251,248,240,.7); max-width: 26em; }
-.quiz-deco { margin-top: 34px; opacity: .35; }
-.quiz-deco svg { width: 110px; height: 110px; fill: none; stroke: #d8b37a; stroke-width: 1.2; stroke-linecap: round; }
+.quiz-copy .quiz-note {
+  margin-top: 12px;
+  font-family: var(--sans);
+  font-size: 14.5px;
+  line-height: 1.85;
+  letter-spacing: .04em;
+  color: rgba(251,248,240,.72);
+}
+/* 2027-01-02 配图补充：用出汤实景图替换原线描小图标 */
+.quiz-figure {
+  margin: clamp(24px, 3vw, 34px) 0 0;
+  max-width: 440px;
+  position: relative;
+  border-radius: var(--site-radius);
+  overflow: hidden;
+  box-shadow: 0 26px 60px -34px rgba(0,0,0,.7);
+}
+.quiz-figure img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  transition: transform .8s var(--ease);
+}
+.quiz-figure:hover img { transform: scale(1.03); }
+.quiz-figure figcaption {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 28px 16px 12px;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  letter-spacing: .08em;
+  color: rgba(251,248,240,.9);
+  background: linear-gradient(0deg, rgba(27,43,35,.88), rgba(27,43,35,.4) 55%, transparent);
+}
 .quiz-card {
   background: var(--surface);
   color: var(--ink);
@@ -1580,7 +1713,7 @@ input[type="range"]::-moz-range-thumb {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
   gap: clamp(24px, 4vw, 56px);
-  align-items: stretch;
+  align-items: start;
 }
 .lat-panel {
   border: 1px solid var(--line);
@@ -1687,6 +1820,38 @@ input[type="range"]::-moz-range-thumb {
   line-height: 1;
   color: rgba(251,248,240,.045);
   pointer-events: none;
+}
+/* 2027-01-02 配图补充：风土卡顶部随茶区切换的产区意境图（满宽出血到卡片边缘） */
+.region-figure {
+  position: relative;
+  margin: calc(-1 * clamp(24px, 3.4vw, 40px)) calc(-1 * clamp(24px, 3.4vw, 40px)) 8px;
+  overflow: hidden;
+}
+.region-figure img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--green-deep);
+}
+.region-figure::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(27,43,35,.86), rgba(27,43,35,.18) 46%, transparent);
+  pointer-events: none;
+}
+.region-figure figcaption {
+  position: absolute;
+  left: clamp(18px, 2.6vw, 30px);
+  right: clamp(18px, 2.6vw, 30px);
+  bottom: 12px;
+  z-index: 1;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  line-height: 1.6;
+  letter-spacing: .06em;
+  color: rgba(251,248,240,.92);
 }
 .region-lat { font-family: var(--sans); font-size: 14px; letter-spacing: .26em; color: #d8b37a; }
 .region-card h3 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 400; letter-spacing: .08em; }
@@ -2186,23 +2351,43 @@ input[type="range"]::-moz-range-thumb {
   letter-spacing: .06em;
   margin-bottom: 20px;
 }
-.pour-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.block-lead {
+  max-width: 42em;
+  margin: -8px 0 20px;
+  font-size: 16.5px;
+  line-height: 1.9;
+  color: var(--ink-soft);
+}
+/* 2027-01-02 配图补充：四种注水方式改为「上图下文」卡片 */
+.pour-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .pour-card {
   border: 1px solid var(--line);
   border-radius: var(--site-radius);
   background: var(--surface);
-  padding: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform .4s var(--ease), box-shadow .4s var(--ease), border-color .3s;
 }
+.pour-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(34,38,31,.28);
+  box-shadow: 0 24px 46px -30px rgba(27,43,35,.45);
+}
+.pour-figure { margin: 0; aspect-ratio: 16 / 9; overflow: hidden; background: var(--paper-2); }
+.pour-figure img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--ease); }
+.pour-card:hover .pour-figure img { transform: scale(1.04); }
+.pour-body { padding: 18px 20px 20px; }
 .pour-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px; height: 38px;
+  width: 36px; height: 36px;
   border-radius: 50%;
   background: var(--green-deep);
   color: var(--site-on-accent);
-  font-size: 20px;
-  margin-bottom: 12px;
+  font-size: 19px;
+  margin-bottom: 10px;
 }
 .pour-card h4 { font-size: 18px; font-weight: 500; letter-spacing: .06em; margin-bottom: 4px; }
 .pour-use { font-family: var(--sans); font-size: 14px; letter-spacing: .08em; color: var(--cinnabar); margin-bottom: 8px; }
@@ -2226,6 +2411,15 @@ input[type="range"]::-moz-range-thumb {
 }
 .water-row b { display: block; font-size: 17px; font-weight: 500; letter-spacing: .04em; margin-bottom: 4px; }
 .water-row p { font-size: 16px; line-height: 1.85; color: var(--ink-soft); }
+.water-tip {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-radius: var(--site-radius);
+  background: rgba(239,230,212,.55);
+  border-left: 2px solid var(--gold);
+}
+.water-tip b { display: block; font-size: 16px; font-weight: 600; letter-spacing: .06em; margin-bottom: 4px; }
+.water-tip p { font-size: 15.5px; line-height: 1.85; color: var(--ink-soft); }
 
 /* ============ glossary ============ */
 .gloss-grid {
@@ -2270,6 +2464,8 @@ input[type="range"]::-moz-range-thumb {
   .seven-stage { grid-template-columns: 1fr; }
   .stage-figure { position: relative; top: 0; max-width: 520px; }
   .cat-mid { grid-template-columns: 210px minmax(0,1fr); }
+  .step-panel { grid-template-columns: 1fr; grid-template-areas: "head" "fig" "body"; }
+  .step-figure { max-width: 560px; margin-bottom: 4px; }
   .origin-shell { grid-template-columns: 1fr; }
   .region-card { min-height: 320px; }
   .tea-grid { grid-template-columns: repeat(2, 1fr); }
@@ -2306,8 +2502,11 @@ input[type="range"]::-moz-range-thumb {
   .brand-text em { display: none; }
   .brew-shell { grid-template-columns: 1fr; }
   .brew-notes { grid-template-columns: 1fr; gap: 14px; }
+  .brew-notes > div { grid-template-columns: auto 1fr; }
   .quiz-inner { grid-template-columns: 1fr; }
-  .quiz-deco { display: none; }
+  .quiz-figure { max-width: 560px; }
+  .section-head.has-figure { grid-template-columns: 1fr; align-items: start; }
+  .head-figure { max-width: 460px; }
   .five-steps { grid-template-columns: 1fr; }
   .step-tabs { flex-direction: row; overflow-x: auto; gap: 2px; }
   .step-tabs button { border-left: 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -2382,6 +2581,15 @@ input[type="range"]::-moz-range-thumb {
   .search-box { width: 100%; }
   .steppers { grid-template-columns: 1fr; }
   .brew-stage { padding: 26px 18px; }
+  .brew-notes { gap: 22px; }
+  .note-figure { margin-bottom: 14px; }
+  .quiz-figure { max-width: 100%; }
+  .quiz-figure img { aspect-ratio: 16 / 8; }
+  .head-figure { max-width: 100%; }
+  .step-figure { max-width: 100%; }
+  .pour-body { padding: 16px 16px 18px; }
+  .hero-caption { flex-wrap: wrap; row-gap: 6px; }
+  .region-figure figcaption { font-size: 13px; bottom: 10px; }
   .timer-wrap { width: 240px; }
   .step-checks { grid-template-columns: 1fr; }
   .vessel-grid { grid-template-columns: 1fr 1fr; }

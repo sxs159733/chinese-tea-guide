@@ -1011,10 +1011,10 @@ const GLOSSARY = [
 
 /* 注水方式 */
 const POUR_METHODS = [
-  { name: '沿壁缓注', icon: '◠', use: '绿茶 · 白毫银针 · 嫩芽茶', desc: '水柱沿杯壁或盖碗边缘缓缓注入，不直冲茶叶，避免烫熟嫩芽、搅浑茶汤。' },
-  { name: '高冲激香', icon: '↧', use: '乌龙 · 单丛 · 岩茶', desc: '提壶高冲，让水流冲击茶叶翻滚，激发高扬香气。适合香气型、条索紧结的茶。' },
-  { name: '定点低斟', icon: '•', use: '普洱 · 老茶 · 细碎茶', desc: '在固定一点低位缓注，减少翻滚，使茶汤平稳浸出，避免碎茶泛起浑浊。' },
-  { name: '环绕注水', icon: '↻', use: '盖碗通用 · 均匀受水', desc: '沿盖碗画圈注水，让所有茶叶均匀受水，出汤滋味协调，是盖碗冲泡的基本功。' }
+  { name: '沿壁缓注', icon: '◠', img: 'assets/img/pour-wall.jpg', imgAlt: '玻璃壶沿玻璃杯内壁缓缓注水，绿茶嫩叶静卧杯底', use: '绿茶 · 白毫银针 · 嫩芽茶', desc: '水柱沿杯壁或盖碗边缘缓缓注入，不直冲茶叶，避免烫熟嫩芽、搅浑茶汤。壶嘴尽量贴近杯壁，水流细而匀。' },
+  { name: '高冲激香', icon: '↧', img: 'assets/img/pour-high.jpg', imgAlt: '不锈钢细嘴壶高悬于白瓷盖碗上方注水，深色乌龙茶叶被水流冲起', use: '乌龙 · 单丛 · 岩茶', desc: '提壶高冲，让水流冲击茶叶翻滚，激发高扬香气。适合香气型、条索紧结的茶。高冲不等于猛倒，水柱要稳，落点居中。' },
+  { name: '定点低斟', icon: '•', img: 'assets/img/pour-point.jpg', imgAlt: '紫砂壶与泛青盖碗并放，细流从低处定点注入盖碗', use: '普洱 · 老茶 · 细碎茶', desc: '在固定一点低位缓注，减少翻滚，使茶汤平稳浸出，避免碎茶泛起浑浊。壶嘴尽量贴近茶叶，几乎不出水声。' },
+  { name: '环绕注水', icon: '↻', img: 'assets/img/pour-circle.jpg', imgAlt: '俯视白瓷盖碗，细流沿碗沿绕圈注入，茶叶在水中轻轻旋转', use: '盖碗通用 · 均匀受水', desc: '沿盖碗画圈注水，让所有茶叶均匀受水，出汤滋味协调，是盖碗冲泡的基本功。从内向外或沿碗壁画圈，每一圈都要覆盖到全部叶片。' }
 ];
 
 /* 水温原理 */
@@ -1032,7 +1032,9 @@ const REGIONS = [
     lat: '21°–30°N',
     range: [21, 30],
     provinces: '云南 · 贵州 · 四川 · 重庆',
-    image: 'assets/img/mountain.jpg',
+    image: 'assets/img/region-southwest.jpg',
+    imageAlt: '高山云雾间的古茶树与层叠山岭',
+    imageCap: '西南茶区 · 高山云雾与古茶树（意境示意图）',
     character: '大叶种的故乡。高山云雾、昼夜温差大，茶多酚与氨基酸积累充足，滋味浓强、耐泡。',
     teas: ['普洱熟茶', '滇红', '蒙顶甘露', '都匀毛尖', '竹叶青'],
     note: '古茶树群落集中，普洱、红茶与绿茶并行。'
@@ -1043,6 +1045,9 @@ const REGIONS = [
     lat: '20°–26°N',
     range: [20, 26],
     provinces: '广东 · 广西 · 福建南部 · 海南 · 台湾',
+    image: 'assets/img/region-southchina.jpg',
+    imageAlt: '福建丹霞赤壁下的梯式茶园与山间溪流',
+    imageCap: '华南茶区 · 丹霞赤壁与溪畔茶园（意境示意图）',
     character: '高温多雨、无霜期长，茶树生长快，香气物质丰富。乌龙茶与黑茶在这里各放异彩。',
     teas: ['凤凰单丛', '安溪铁观音', '六堡茶', '冻顶乌龙', '东方美人'],
     note: '单丛香型繁多，潮州工夫茶自成一派。'
@@ -1053,6 +1058,9 @@ const REGIONS = [
     lat: '27°–32°N',
     range: [27, 32],
     provinces: '浙江 · 湖南 · 江西 · 安徽南部 · 江苏南部 · 福建北部',
+    image: 'assets/img/region-jiangnan.jpg',
+    imageAlt: '江南湖畔丘陵上成行的绿色茶垄',
+    imageCap: '江南茶区 · 湖光山色与连片茶垄（意境示意图）',
     character: '丘陵、湖泊与季风交织，名茶密度最高。绿茶清鲜、红茶甜润，黄茶与白茶亦有分布。',
     teas: ['西湖龙井', '洞庭碧螺春', '黄山毛峰', '祁门红茶', '君山银针'],
     note: '明前春茶的核心产区，讲究「早、嫩、鲜」。'
@@ -1063,6 +1071,9 @@ const REGIONS = [
     lat: '32°–37°N',
     range: [32, 37],
     provinces: '河南 · 陕西 · 山东 · 安徽北部 · 湖北北部',
+    image: 'assets/img/region-jiangbei.jpg',
+    imageAlt: '江北丘陵上层层石砌梯田中的茶垄',
+    imageCap: '江北茶区 · 石砌梯田与北方山岭（意境示意图）',
     character: '纬度最高、气温最低，茶树休眠期长，春茶萌发晚但内含物质积累充分，滋味浓、耐冲泡。',
     teas: ['信阳毛尖', '紫阳毛尖', '日照绿茶', '崂山绿茶'],
     note: '茶区北缘，产量不大，却常出浓醇好茶。'
@@ -1073,6 +1084,9 @@ const FIVE_STEPS = [
   {
     key: 'look',
     label: '看干茶',
+    image: 'assets/img/step-look.jpg',
+    imageAlt: '青瓷碟中盛放的扁平龙井干茶，旁有竹制茶则',
+    imageCap: '青瓷碟与竹则 · 干茶外形与色泽示意',
     title: '先看形与色，别急着闻',
     intro: '干茶是工艺留下的第一份档案：条索的松紧、匀整度、色泽与毫毛，都能说明采摘与杀青是否得当。',
     checks: [
@@ -1086,6 +1100,9 @@ const FIVE_STEPS = [
   {
     key: 'smell',
     label: '闻香气',
+    image: 'assets/img/step-smell.jpg',
+    imageAlt: '掀开盖碗碗盖，热气与茶香从碗中升起，旁有一只白瓷闻香杯',
+    imageCap: '温杯嗅香 · 热嗅辨工艺香',
     title: '热嗅、温嗅、冷嗅，三次才准',
     intro: '香气要「入水」，而不是浮在表面。先闻干茶，再用温热的盖碗嗅香，最后看冷香是否干净。',
     checks: [
@@ -1099,6 +1116,9 @@ const FIVE_STEPS = [
   {
     key: 'liquor',
     label: '观汤色',
+    image: 'assets/img/step-liquor.jpg',
+    imageAlt: '三只白瓷品杯分别盛着嫩绿、金黄与红艳的茶汤，杯口升起细雾',
+    imageCap: '三杯茶汤 · 嫩绿、金黄与红艳，清澈透亮是底线',
     title: '透亮，比深浅更重要',
     intro: '汤色是茶汤内质的直接呈现。不同茶类有各自的色域，但「清澈透亮」是共同底线。',
     checks: [
@@ -1113,6 +1133,9 @@ const FIVE_STEPS = [
   {
     key: 'taste',
     label: '品滋味',
+    image: 'assets/img/step-taste.jpg',
+    imageAlt: '白瓷品杯与汤匙中盛着琥珀色茶汤，旁边散落几片干茶',
+    imageCap: '品杯与汤匙 · 小口啜饮，感受汤感与回甘',
     title: '入口、停留、咽下，分三段感受',
     intro: '茶汤入口先看是否顺滑，再感受甜、鲜、醇、涩的平衡，最后看回甘与生津能持续多久。',
     checks: [
@@ -1126,6 +1149,9 @@ const FIVE_STEPS = [
   {
     key: 'leaf',
     label: '看叶底',
+    image: 'assets/img/step-leaf.jpg',
+    imageAlt: '白瓷碟中舒展的湿茶叶底，碟沿搁着一双竹夹',
+    imageCap: '白瓷碟中的湿叶底 · 芽叶完整度与色泽一览无余',
     title: '泡开之后，原料藏不住',
     intro: '叶底会暴露采摘嫩度、匀整度与工艺。好茶的叶底柔软、有弹性，色泽均匀，芽叶完整。',
     checks: [
