@@ -860,6 +860,8 @@
      ========================================================= */
   const stepTabs = $('#stepTabs');
   const stepPanel = $('#stepPanel');
+  const stepImg = $('#stepImg');
+  const stepCap = $('#stepCaption');
   let stepIndex = 0;
 
   function selectStep(i) {
@@ -875,6 +877,9 @@
     $('#stepIntro').textContent = s.intro;
     $('#stepChecks').innerHTML = s.checks.map(c => `<li>${c}</li>`).join('');
     $('#stepPitfall').textContent = s.pitfall;
+    /* 2027-01-02 配图补充：每一步配一张对应意境图与图注，切换时同步替换 */
+    if (stepImg && s.image) { stepImg.src = s.image; stepImg.alt = s.imageAlt || s.label; }
+    if (stepCap) stepCap.textContent = s.imageCap || '';
     stepPanel.style.animation = 'none';
     void stepPanel.offsetWidth;
     stepPanel.style.animation = 'fadeSlide .35s ease';
@@ -1067,6 +1072,11 @@
     $('#regionChar').textContent = r.character;
     $('#regionTeas').innerHTML = r.teas.map(t => `<span>${t}</span>`).join('');
     $('#regionNote').textContent = r.note;
+    /* 2027-01-02 配图补充：右侧风土卡顶部随茶区切换产区意境图 */
+    const regImg = $('#regionImg');
+    const regCap = $('#regionImgCap');
+    if (regImg && r.image) { regImg.src = r.image; regImg.alt = r.imageAlt || r.name; }
+    if (regCap) regCap.textContent = r.imageCap || (r.name + '（意境示意图）');
   }
   selectRegion('jiangnan');
 
@@ -1088,44 +1098,57 @@
       era: '神', nav: '传说', years: '上古 · 传说时代', title: '神农尝百草，得荼而解之',
       text: '茶最初并不作为饮料，而是药。传说神农尝百草，日遇七十二毒，得荼而解之。先秦文献里的「荼」，正是茶的前身。它苦后回甘、令人清醒，被当作解毒、提神的草木。',
       notes: ['药用起源', '「荼」即茶', '巴蜀贡茶'],
-      image: null
+      image: 'assets/img/era-shennong.jpg',
+      imageAlt: '石臼、陶碗与成束的野生茶草，传说时代的药用场景',
+      imageCap: '传说 · 神农尝百草，得荼而解之'
     },
     {
       era: '汉', nav: '汉魏', years: '西汉 · 公元前 59 年', title: '烹茶尽具，茶入日常',
       text: '王褒《僮约》里写下「烹茶尽具」「武阳买茶」，说明西汉时巴蜀一带已有专门的茶具与茶叶市场。茶从山野药材，逐渐变成待客与日常生活的饮品。',
       notes: ['《僮约》', '武阳买茶', '茶从巴蜀出'],
-      image: null
+      image: 'assets/img/era-han.jpg',
+      imageAlt: '炭炉上的陶釜与粗陶茶碗，汉代烹茶场景',
+      imageCap: '汉 · 陶釜烹茶，茶入日常'
     },
     {
       era: '唐', nav: '煎茶', years: '唐 · 780 年前后', title: '陆羽《茶经》与煎茶法',
       text: '陆羽著《茶经》，第一次把种茶、采茶、制茶、煮茶、品茶写成完整体系。唐人煎茶：茶饼碾末、罗细，水沸后加盐、投茶、育华，再分入茶碗。茶自此成为独立的精神饮品，「禅茶一味」也在此时生根。',
       notes: ['《茶经》', '碾末煎煮', '茶圣陆羽'],
-      image: null
+      image: 'assets/img/era-tang.jpg',
+      imageAlt: '青瓷茶碗、茶碾、茶罗与铜壶，唐代煎茶场景',
+      imageCap: '唐 · 碾末煎煮，育华分碗'
     },
     {
       era: '宋', nav: '点茶', years: '宋 · 960–1279', title: '点茶、斗茶与茶百戏',
       text: '宋人把茶末放入茶盏，注沸水，以茶筅快速击拂，直至汤花泛起、咬住盏壁。比试汤花与茶色，是为斗茶；在汤面作画，是为茶百戏。因「茶色贵白」，黑釉建盏成为最时髦的茶器。',
       notes: ['击拂汤花', '建盏', '茶百戏'],
       image: 'assets/img/diancha.jpg',
+      imageAlt: '黑釉建盏、茶筅与击拂出的汤花，宋代点茶场景',
       imageCap: '宋 · 点茶 · 击拂出汤花'
     },
     {
       era: '明', nav: '瀹饮', years: '明 · 洪武二十四年（1391）', title: '废团改散，撮泡开始',
       text: '朱元璋下诏「罢造龙团，惟采芽茶以进」，团饼茶退出主流。散茶直接用沸水冲泡，「瀹饮法」从此流行。紫砂壶、盖碗相继登场，今天熟悉的泡茶方式，正是在明代定型。',
       notes: ['废团改散', '撮泡法', '紫砂兴起'],
-      image: null
+      image: 'assets/img/era-ming.jpg',
+      imageAlt: '紫砂壶、白瓷盖碗与青花品杯，明代散茶瀹饮场景',
+      imageCap: '明 · 废团改散，撮泡瀹饮'
     },
     {
       era: '清', nav: '外销', years: '17–19 世纪', title: '万里茶道与海上茶路',
       text: '武夷茶沿万里茶道北上恰克图，正山小种、祁门红茶经海路远销欧洲。一片东方树叶，改变了英国的下午茶，也把中国茶区与全球贸易连在一起。',
       notes: ['万里茶道', '正山小种', '祁红外销'],
-      image: null
+      image: 'assets/img/era-qing.jpg',
+      imageAlt: '木箱中的散装红茶、青花外销瓷杯与黄铜小秤，清代茶叶外销场景',
+      imageCap: '清 · 茶箱、外销瓷与万里茶道'
     },
     {
       era: '今', nav: '当代', years: '2022 · 人类非遗', title: '传统制茶技艺，回到日常',
       text: '2022 年，「中国传统制茶技艺及其相关习俗」列入联合国教科文组织人类非物质文化遗产代表作名录。工夫茶、冷泡、新式茶饮并行，茶以更轻盈的方式回到年轻人的生活里。',
       notes: ['人类非遗', '工夫茶', '新茶饮'],
-      image: null
+      image: 'assets/img/era-today.jpg',
+      imageAlt: '竹茶盘上的盖碗、玻璃公道杯与品茗杯，当代工夫茶场景',
+      imageCap: '今 · 工夫茶与日常茶桌'
     }
   ];
 
@@ -1161,6 +1184,7 @@
       timelinePanel.classList.remove('no-figure');
       eraFigure.classList.remove('is-hidden');
       $('img', eraFigure).src = e.image;
+      $('img', eraFigure).alt = e.imageAlt || e.imageCap || '';
       $('figcaption', eraFigure).textContent = e.imageCap;
     } else {
       timelinePanel.classList.add('no-figure');
@@ -1270,12 +1294,18 @@
   renderCheat();
 
   /* pour methods + water science */
+  /* 2027-01-02 配图补充：每种注水方式配一张对应意境图 */
   $('#pourGrid').innerHTML = POUR_METHODS.map(p => `
     <div class="pour-card">
-      <span class="pour-icon" aria-hidden="true">${p.icon}</span>
-      <h4>${p.name}</h4>
-      <p class="pour-use">${p.use}</p>
-      <p class="pour-desc">${p.desc}</p>
+      <figure class="pour-figure">
+        <img src="${p.img}" alt="${p.imgAlt || p.name + '示意图'}" width="900" height="600" loading="lazy" decoding="async">
+      </figure>
+      <div class="pour-body">
+        <span class="pour-icon" aria-hidden="true">${p.icon}</span>
+        <h4>${p.name}</h4>
+        <p class="pour-use">${p.use}</p>
+        <p class="pour-desc">${p.desc}</p>
+      </div>
     </div>`).join('');
   $('#waterList').innerHTML = WATER_NOTES.map(w => `
     <div class="water-row">
@@ -1741,5 +1771,32 @@
       footTime.setAttribute('datetime', ISO);
       footTime.textContent = ISO;
     }
+  })();
+
+  /* =========================================================
+     2027-01-02 配图补充：步骤 / 年代 / 产区的切换图按区块懒预载
+     仅在对应区块接近视口时预加载，切换时无需等待，也不增加首屏负担。
+     ========================================================= */
+  (function () {
+    if (typeof IntersectionObserver === 'undefined' || typeof Image === 'undefined') return;
+    var groups = [
+      ['#identify', (typeof FIVE_STEPS !== 'undefined' ? FIVE_STEPS : []).map(function (s) { return s.image; })],
+      ['#culture', (typeof ERAS !== 'undefined' ? ERAS : []).map(function (e) { return e.image; })],
+      ['#origin', (typeof REGIONS !== 'undefined' ? REGIONS : []).map(function (r) { return r.image; })]
+    ];
+    groups.forEach(function (g) {
+      var host = document.querySelector(g[0]);
+      if (!host || !g[1].length) return;
+      var loaded = false;
+      var po = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting || loaded) return;
+          loaded = true;
+          po.disconnect();
+          g[1].forEach(function (src) { if (src) { var im = new Image(); im.src = src; } });
+        });
+      }, { rootMargin: '320px 0px' });
+      po.observe(host);
+    });
   })();
 })();

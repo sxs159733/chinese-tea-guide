@@ -108,6 +108,7 @@
         <button class="btn btn-ghost" id="oracleBtn" type="button">抽一支今日茶签</button>
       </div>
       <p class="hero-meta"><b>7</b> 大茶类 · <b>33</b> 款名茶 · 一份可以动手的识茶泡茶指南</p>
+      <p class="hero-caption" aria-hidden="true"><span>茶席一景</span>青瓷盖碗 · 公道杯 · 山茶</p>
     </div>
 
     <aside class="oracle" id="oracleCard" hidden aria-live="polite">
@@ -212,6 +213,7 @@
     <div class="section-head reveal">
       <p class="kicker"><span>贰</span> THE COLLECTION</p>
       <h2>名茶图谱<span class="head-note">三十三款茶，逐一点开看产地、风味、辨伪与冲泡</span></h2>
+      <p class="section-sub">从茶类入手，或直接搜索茶名、产地与香气。点开任意一张卡片，可以查看外形、汤色、滋味、冲泡参数、辨伪要点与每泡的口感变化。</p>
       <div class="teas-tools">
         <div class="filter-row" id="filterRow" role="group" aria-label="按茶类筛选"></div>
         <label class="search-box">
@@ -236,7 +238,7 @@
     <div class="section-head reveal">
       <p class="kicker"><span>叁</span> THE BREWING LAB</p>
       <h2>冲泡实验室<span class="head-note">水温、投茶、出汤，三件事决定一杯茶</span></h2>
-      <p class="section-sub">选一款茶，调好参数，按下计时。每泡出汤后自动进入下一泡的节奏。</p>
+      <p class="section-sub">选一款茶，调好参数，按下计时；每泡出汤后自动进入下一泡的节奏。先跟着下方「温杯、注水、出汤」三步图解走一遍，再按自己的口味微调水温与时间。</p>
     </div>
 
     <div class="brew-shell reveal">
@@ -333,9 +335,30 @@
     </div>
 
     <div class="brew-notes reveal">
-      <div><span>1</span><h3>温杯</h3><p>用热水烫过盖碗与品杯，既清洁，也避免茶汤遇冷降温过快。</p></div>
-      <div><span>2</span><h3>注水</h3><p>沿碗壁缓注，避免直冲茶叶。绿茶可先注水后投茶，看叶片舒展。</p></div>
-      <div><span>3</span><h3>出汤</h3><p>到时即出，不留底。每泡递增 5–15 秒，保持滋味平稳下降。</p></div>
+      <div>
+        <figure class="note-figure">
+          <img src="assets/img/brew-warm.jpg" alt="细嘴壶向青瓷盖碗注入热水，白色蒸汽升起，旁边摆着品杯与公道杯" width="960" height="720" loading="lazy" decoding="async">
+        </figure>
+        <span aria-hidden="true">1</span>
+        <h3>温杯</h3>
+        <p>用热水烫过盖碗与品杯，既清洁，也避免茶汤遇冷降温过快。温杯水倒掉后再投茶，热气更容易带出干茶香。</p>
+      </div>
+      <div>
+        <figure class="note-figure">
+          <img src="assets/img/brew-pour.jpg" alt="水壶沿玻璃杯内壁缓缓注水，杯中的绿茶叶片舒展浮沉" width="960" height="720" loading="lazy" decoding="async">
+        </figure>
+        <span aria-hidden="true">2</span>
+        <h3>注水</h3>
+        <p>沿碗壁缓注，避免直冲茶叶。绿茶可先注水后投茶，看叶片舒展；水流保持细而稳，别让茶叶被冲得上下翻滚。</p>
+      </div>
+      <div>
+        <figure class="note-figure">
+          <img src="assets/img/brew-serve.jpg" alt="倾斜青瓷盖碗，将琥珀色茶汤经竹滤网倒入玻璃公道杯" width="960" height="720" loading="lazy" decoding="async">
+        </figure>
+        <span aria-hidden="true">3</span>
+        <h3>出汤</h3>
+        <p>到时即出，不留底。每泡递增 5–15 秒，保持滋味平稳下降；出汤后把盖碗里的余汤沥干，下一泡才不苦涩。</p>
+      </div>
     </div>
   </section>
 
@@ -344,7 +367,7 @@
     <div class="section-head reveal">
       <p class="kicker"><span>肆</span> BREW CHEAT SHEET</p>
       <h2>冲泡速查表<span class="head-note">一张表，泡遍三十三款茶</span></h2>
-      <p class="section-sub">记不住参数时翻这里。按茶类筛选、点表头排序，点茶名直接看详解。</p>
+      <p class="section-sub">记不住参数时翻这里。按茶类筛选、点表头排序，点茶名直接看详解。表格下方另附四种注水方式与水温原理，帮你把参数真正用对。</p>
     </div>
     <div class="teas-tools reveal">
       <div class="filter-row" id="cheatFilter" role="group" aria-label="按茶类筛选速查表"></div>
@@ -374,11 +397,17 @@
     <div class="cheat-extra reveal">
       <div class="pour-block">
         <h3>四种注水方式</h3>
+        <p class="block-lead">同一款茶，换个注水方式，香气与滋味都会改变。四种常用手法，对应不同茶性与茶器，照着图意练几遍就熟了。</p>
         <div class="pour-grid" id="pourGrid"></div>
       </div>
       <div class="water-block">
         <h3>水温为什么重要</h3>
+        <p class="block-lead">水温决定内质释放的速度：太低，香气出不来；太高，苦涩抢先。先按茶类选区间，再按芽叶嫩度微调。</p>
         <div class="water-list" id="waterList"></div>
+        <div class="water-tip">
+          <b>没有温度计怎么办？</b>
+          <p>水沸后开盖晾 1–2 分钟约 90–95°C，晾 3–5 分钟约 80–85°C。注水前先用热水温杯，水温不会掉得太快。</p>
+        </div>
       </div>
     </div>
   </section>
@@ -388,27 +417,33 @@
     <div class="section-head reveal">
       <p class="kicker"><span>伍</span> HOW TO JUDGE</p>
       <h2>辨茶五步<span class="head-note">不靠玄学，靠可观察的细节</span></h2>
-      <p class="section-sub">看干茶、闻香气、观汤色、品滋味、看叶底。五步走完，一泡茶的工艺与仓储基本无所遁形。</p>
+      <p class="section-sub">看干茶、闻香气、观汤色、品滋味、看叶底。五步走完，一泡茶的工艺与仓储基本无所遁形。每一步都列出可观察的要点与一个常见误区，并配一张意境图，帮你把文字和眼前的茶对上号。</p>
     </div>
 
     <div class="five-steps reveal">
       <div class="step-tabs" id="stepTabs" role="tablist" aria-label="辨茶步骤"></div>
       <div class="step-panel" id="stepPanel" aria-live="polite">
         <div class="step-panel-head">
-          <span id="stepNum">01</span>
+          <span id="stepNum" aria-hidden="true">01</span>
           <div>
             <h3 id="stepTitle"></h3>
             <p id="stepIntro"></p>
           </div>
         </div>
-        <ul class="step-checks" id="stepChecks"></ul>
-        <p class="step-pitfall"><span>常见误区</span><em id="stepPitfall"></em></p>
+        <div class="step-body">
+          <ul class="step-checks" id="stepChecks"></ul>
+          <p class="step-pitfall"><span>常见误区</span><em id="stepPitfall"></em></p>
+        </div>
+        <figure class="step-figure">
+          <img id="stepImg" src="assets/img/step-look.jpg" alt="青瓷碟中盛放的扁平龙井干茶，旁有竹制茶则" width="960" height="720" loading="lazy" decoding="async">
+          <figcaption id="stepCaption">青瓷碟与竹则 · 干茶外形与色泽示意</figcaption>
+        </figure>
       </div>
     </div>
 
     <div class="compare-head reveal">
       <h3>三组容易认错的茶</h3>
-      <p>点击卡片翻面，看关键区别。</p>
+      <p>点击卡片翻面，看关键区别；拿不准时，回到「辨茶五步」逐项对照。</p>
     </div>
     <div class="compare-grid reveal" id="compareGrid"></div>
   </section>
@@ -420,9 +455,11 @@
         <p class="kicker light"><span>陆</span> FIND YOUR CUP</p>
         <h2>测一测<br>你的茶缘</h2>
         <p>四个问题，从香气、体质、时段与口感出发，找到当下最适合你的那一类茶。</p>
-        <div class="quiz-deco" aria-hidden="true">
-          <svg viewBox="0 0 120 120"><path d="M18 44h70v20a30 30 0 0 1-30 30H48a30 30 0 0 1-30-30V44Z"></path><path d="M88 50h8a12 12 0 0 1 0 24h-8"></path><path d="M36 28c0-8 8-8 8-16M54 28c0-8 8-8 8-16"></path></svg>
-        </div>
+        <p class="quiz-note">凭第一感觉作答，不必反复斟酌；结果只作选茶参考，不是体质或健康诊断。</p>
+        <figure class="quiz-figure">
+          <img src="assets/img/brewing.jpg" alt="青花盖碗斜倾出汤，琥珀色茶汤经玻璃公道杯分入四只青花品杯" width="1400" height="933" loading="lazy" decoding="async">
+          <figcaption>盖碗出汤 · 一泡一泡，慢慢找到自己的口味</figcaption>
+        </figure>
       </div>
 
       <div class="quiz-card">
@@ -452,7 +489,7 @@
     <div class="section-head reveal">
       <p class="kicker"><span>柒</span> WHERE TEA GROWS</p>
       <h2>茶之源<span class="head-note">北纬 18° 到 37°，四条茶区带</span></h2>
-      <p class="section-sub">茶区不只是地理概念，它决定了品种、采摘期与滋味骨架。点击纬度带上的茶区，查看它的风土与名茶。</p>
+      <p class="section-sub">茶区不只是地理概念，它决定了品种、采摘期与滋味骨架。点击纬度带上的茶区，查看它的风土、代表名茶与产区意境图。</p>
     </div>
 
     <div class="origin-shell reveal">
@@ -471,6 +508,10 @@
         <p class="lat-foot">* 纬度区间为示意，实际茶区受海拔、坡向与季风影响。</p>
       </div>
       <div class="region-card" id="regionCard" aria-live="polite">
+        <figure class="region-figure">
+          <img id="regionImg" src="assets/img/region-jiangnan.jpg" alt="江南湖畔丘陵上成行的绿色茶垄" width="800" height="533" loading="lazy" decoding="async">
+          <figcaption id="regionImgCap">江南茶区 · 湖光山色与连片茶垄（意境示意图）</figcaption>
+        </figure>
         <p class="region-lat" id="regionLat"></p>
         <h3 id="regionName"></h3>
         <p class="region-provinces" id="regionProvinces"></p>
@@ -495,7 +536,7 @@
     <div class="section-head reveal">
       <p class="kicker"><span>捌</span> A THOUSAND YEARS</p>
       <h2>茶事千年<span class="head-note">从药用到日常，从煎煮到冲泡</span></h2>
-      <p class="section-sub">中国人的饮茶方式，经历过三次大转向：唐代煎茶、宋代点茶、明代瀹饮。每一次改变，都重新定义了茶的味道。</p>
+      <p class="section-sub">中国人的饮茶方式，经历过三次大转向：唐代煎茶、宋代点茶、明代瀹饮。每一次改变，都重新定义了茶的味道。点击上方年代标签切换七个时代，每个时代都配有一幅场景示意图。</p>
     </div>
 
     <div class="timeline reveal">
@@ -509,7 +550,7 @@
           <div class="era-notes" id="eraNotes"></div>
         </div>
         <figure class="era-figure" id="eraFigure">
-          <img src="assets/img/diancha.jpg" alt="宋代点茶：黑釉建盏、茶筅与茶沫" width="1400" height="933" loading="lazy" decoding="async">
+          <img src="assets/img/diancha.jpg" alt="黑釉建盏、茶筅与击拂出的汤花，宋代点茶场景" width="1400" height="933" loading="lazy" decoding="async">
           <figcaption>宋 · 点茶 · 击拂出汤花</figcaption>
         </figure>
       </div>
@@ -558,10 +599,16 @@
 
   <!-- 术语词典 -->
   <section class="section section-glossary" id="glossary">
-    <div class="section-head reveal">
-      <p class="kicker"><span>玖</span> TASTING VOCABULARY</p>
-      <h2>茶学术语词典<span class="head-note">把「玄乎」的词，翻译成喝得到的感受</span></h2>
-      <p class="section-sub">回甘、生津、喉韵、岩韵……读懂这些词，品鉴笔记才写得明白。按类别筛选或直接搜索。</p>
+    <div class="section-head has-figure reveal">
+      <div class="head-copy">
+        <p class="kicker"><span>玖</span> TASTING VOCABULARY</p>
+        <h2>茶学术语词典<span class="head-note">把「玄乎」的词，翻译成喝得到的感受</span></h2>
+        <p class="section-sub">回甘、生津、喉韵、岩韵……读懂这些词，品鉴笔记才写得明白。按类别筛选或直接搜索；也可以对照这张品鉴笔记图，试着用这些词描述杯中的茶。</p>
+      </div>
+      <figure class="head-figure">
+        <img src="assets/img/gloss-notes.jpg" alt="摊开的空白品鉴笔记、钢笔、白瓷茶杯与青瓷茶罐" width="960" height="720" loading="lazy" decoding="async">
+        <figcaption>品鉴笔记 · 把喝到的感受写下来</figcaption>
+      </figure>
     </div>
     <div class="teas-tools reveal">
       <div class="filter-row" id="glossFilter" role="group" aria-label="按类别筛选术语"></div>
@@ -575,9 +622,16 @@
 
   <!-- 误区 -->
   <section class="section section-myths" id="myths">
-    <div class="section-head reveal">
-      <p class="kicker"><span>拾</span> COMMON MYTHS</p>
-      <h2>六个喝茶误区<span class="head-note">把玄学放一边，回到茶汤本身</span></h2>
+    <div class="section-head has-figure reveal">
+      <div class="head-copy">
+        <p class="kicker"><span>拾</span> COMMON MYTHS</p>
+        <h2>六个喝茶误区<span class="head-note">把玄学放一边，回到茶汤本身</span></h2>
+        <p class="section-sub">下面六句话，你大概都听过。点开每一条，看看茶学与日常经验怎么说；判断之前，不妨先给自己倒一杯清茶。</p>
+      </div>
+      <figure class="head-figure">
+        <img src="assets/img/myth-tea.jpg" alt="玻璃杯中的淡茶、黄铜沙漏与一小撮干茶" width="960" height="720" loading="lazy" decoding="async">
+        <figcaption>淡茶一杯 · 时间与浓度，都值得认真对待</figcaption>
+      </figure>
     </div>
     <div class="myths-list reveal" id="mythsList"></div>
   </section>
@@ -589,7 +643,7 @@
   <p class="foot-title">愿你在茶香里，遇见属于自己的那一盏。</p>
   <div class="foot-cols">
     <div><span>内容说明</span><p>本站内容依据公开茶学资料与常见品鉴经验整理，用于日常饮茶参考，不构成医疗或健康建议。特殊体质、孕期及慢性病人群请遵医嘱。</p></div>
-    <div><span>图片来源</span><p>站内图片为 AI 生成的意境示意图，用于呈现茶汤、干茶与茶席氛围，不代表具体商品。请以实际茶品为准。</p></div>
+    <div><span>图片来源</span><p>站内茶席、茶器、冲泡步骤、产地风土与历史场景配图均为 AI 生成的意境示意图，用于呈现茶汤、干茶与茶席氛围，不代表具体商品，也不是真实产区或文物复原。请以实际茶品与实物为准。</p></div>
     <div><span>关于</span><p>一盏 · 中国茶事<br>七大茶系 · 三十三款名茶<br>识茶、泡茶、辨茶与茶文化</p></div>
   </div>
   <p class="foot-update">最后更新：<time datetime="2026-12-12">2026-12-12</time> · 每周巡检内容与链接有效性</p>
